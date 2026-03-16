@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report Produksi | IMS Inventori</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap4.min.css" rel="stylesheet">
+<style>
+:root {
+    --app-red:    #E62F2A;
+    --app-dark:   #1f1d1d;
+    --app-gray1:  #393939;
+    --app-gray2:  #5F5D5D;
+    --app-white1: #FFFFFF;
+    --app-white2: #F7F7F7;
+    --app-white3: #FBFBFB;
+    --app-redsec: #FA9898;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Open Sans', sans-serif; background: var(--app-white2); color: var(--app-gray1); font-size: 13px; }
+a { text-decoration: none !important; color: inherit; }
+
+/* ── Navbar ─────────────────────────────── */
+.main-navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: var(--app-white3);
+    height: 54px; display: flex; align-items: center;
+    padding: 0 1rem;
+    border-bottom: 1px solid #eee;
+}
+.navbar-toggle-btn {
+    background: none; border: none; cursor: pointer; padding: 6px 10px;
+    color: var(--app-red); font-size: 16px;
+}
+.navbar-greeting { font-size: 13px; color: var(--app-gray2); margin-left: 1rem; }
+
+/* ── Sidebar ────────────────────────────── */
+.main-sidebar {
+    position: fixed; top: 54px; left: 0; bottom: 0;
+    width: 240px; background: var(--app-white3);
+    border-right: 1px solid #eee;
+    overflow-y: auto; z-index: 900;
+    transition: width .2s;
+}
+.sidebar-user { padding: 1.25rem 1rem .75rem; text-align: center; border-bottom: 1px solid #eee; }
+.sidebar-user .s-avatar {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: var(--app-red); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; font-weight: 700; margin: 0 auto .5rem;
+}
+.sidebar-user .s-name  { font-size: 13px; font-weight: 600; color: var(--app-gray1); }
+.sidebar-user .s-role  { font-size: 11px; color: var(--app-gray2); }
+.sidebar-nav { list-style: none; padding: .5rem 0; }
+.sidebar-nav li a {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .65rem 1.25rem; font-size: 12.5px; color: var(--app-gray1);
+    transition: all .15s;
+}
+.sidebar-nav li a:hover,
+.sidebar-nav li a.active { background: rgba(230,47,42,.08); color: var(--app-red); }
+.sidebar-nav li a .fa { width: 16px; text-align: center; font-size: 13px; }
+.sidebar-nav .nav-header {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--app-gray2);
+    padding: .75rem 1.25rem .3rem;
+}
+
+/* ── Main content ───────────────────────── */
+.main-content { margin-left: 240px; padding-top: 54px; min-height: 100vh; }
+.content-area { padding: 1.25rem 1.5rem; }
+
+/* ── Cards ──────────────────────────────── */
+.app-card {
+    background: var(--app-white3);
+    border-radius: 20px;
+    border: 1px solid #FDCDCD;
+    box-shadow: 0 4px 20px -1px rgba(253,205,205,.5);
+    overflow: hidden;
+}
+.app-card .card-header {
+    background: var(--app-white3);
+    border-bottom: 1px solid #f5f5f5;
+    padding: 1rem 1.25rem;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.app-card .card-header h5 { font-size: 14px; font-weight: 600; margin: 0; }
+.app-card .card-body { padding: 1.25rem; background: var(--app-white3); }
+
+/* ── Dashboard menu card ─────────────────── */
+.menu-card {
+    background: var(--app-white3);
+    border: 1px solid rgba(95,93,93,.5);
+    box-shadow: 0 4px 20px rgba(250,152,152,.25);
+    border-radius: 20px;
+    padding: 1rem;
+    text-align: center;
+    min-height: 92px;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    margin-bottom: 1rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.menu-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(250,152,152,.4); }
+.menu-card .mc-icon { font-size: 1.8rem; margin-bottom: .5rem; }
+.menu-card .mc-label { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--app-gray1); }
+
+/* ── Nav tabs ───────────────────────────── */
+.nav-tabs-solid {
+    border: 1px solid #FDCDCD !important;
+    border-radius: 20px !important;
+    filter: drop-shadow(0 4px 20px rgba(95,93,93,.15));
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+.nav-tabs-solid .nav-link {
+    border: 1px solid transparent !important;
+    border-radius: 20px !important;
+    font-size: 13px; padding: .5rem 1.25rem;
+    color: var(--app-gray2);
+}
+.nav-tabs-solid .nav-link.active {
+    background: #FF5D5D !important;
+    color: white !important;
+    font-weight: 500;
+}
+
+/* ── DataTable wrapper ──────────────────── */
+.dt-wrap { overflow-x: auto; }
+table.dataTable thead th { font-weight: 600; font-size: 12px; }
+.dataTables_wrapper .dataTables_filter input { border-radius: 4px; border: 1px solid #ddd; padding: 3px 8px; font-size: 12px; }
+.dataTables_wrapper .dataTables_length select { border-radius: 4px; border: 1px solid #ddd; padding: 3px 6px; font-size: 12px; }
+.dataTables_wrapper .dataTables_info { font-size: 11px; color: #aaa; }
+
+/* ── Buttons ────────────────────────────── */
+.btn-red { background: var(--app-red); color: white; border: none; border-radius: 10px; padding: .5rem 1.25rem; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s; }
+.btn-red:hover { background: #c41f1a; color: white; }
+.btn-light-out { background: white; border: 1px solid #ddd; border-radius: 6px; padding: .35rem .8rem; font-size: 12px; cursor: pointer; }
+.btn-edit   { background: #f0ad4e; color: white; border: none; border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+.btn-delete { background: var(--app-red); color: white; border: none; border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+.btn-detail { background: #5bc0de; color: white; border: none; border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+
+/* ── Form ───────────────────────────────── */
+.form-group-float { position: relative; margin-bottom: 1.1rem; }
+.form-group-float-label {
+    position: absolute; top: -8px; left: 10px;
+    background: var(--app-white3); padding: 0 4px;
+    font-size: 10px; font-weight: 600; color: var(--app-gray2); z-index: 1;
+}
+.form-control-custom {
+    width: 100%; border: 1px solid rgba(95,93,93,.35); border-radius: 10px;
+    padding: .6rem .85rem; font-size: 13px; outline: none; background: var(--app-white3);
+    transition: border .15s;
+}
+.form-control-custom:focus { border-color: var(--app-red); }
+.frame-form { display: none; }
+
+/* ── Profile sidebar ────────────────────── */
+.profile-sidebar { width: 260px; flex-shrink: 0; }
+.profile-avatar-wrap {
+    background: url('https://via.placeholder.com/400x200/e9ecef/adb5bd?text=') center/cover;
+    padding: 1.5rem 1rem; text-align: center;
+}
+.profile-avatar {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: var(--app-red); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; font-weight: 700; margin: 0 auto 1rem;
+    border: 4px solid white;
+}
+.profile-tab-link { display: flex; align-items: center; gap: .5rem; padding: .6rem 1rem; font-size: 13px; color: var(--app-gray1); border-radius: 4px; }
+.profile-tab-link:hover,.profile-tab-link.active { background: rgba(230,47,42,.08); color: var(--app-red); }
+
+/* ── Login ──────────────────────────────── */
+.login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--app-white2); }
+.login-card {
+    width: 100%; max-width: 380px;
+    background: white; border-radius: 30px;
+    padding: 2rem 2rem 1.75rem;
+    box-shadow: 0 4px 40px -1px rgba(250,152,152,.35);
+}
+.login-header-text { font-size: 22px; font-weight: 700; color: var(--app-gray1); }
+.login-subheader   { font-size: 15px; font-weight: 500; color: var(--app-gray1); margin-bottom: 1.25rem; }
+.login-input-wrap {
+    display: flex; align-items: center;
+    border: 1px solid rgba(95,93,93,.5); border-radius: 10px; overflow: hidden;
+    margin-bottom: .85rem; background: white;
+}
+.login-input-wrap .li-icon { padding: .6rem .8rem; color: #aaa; font-size: 14px; }
+.login-input-wrap input { border: none; outline: none; flex: 1; padding: .6rem .5rem; font-size: 13px; background: transparent; }
+.login-input-wrap input::placeholder { color: var(--app-gray2); font-size: 12px; }
+.btn-login { width: 100%; background: var(--app-red); color: white; border: none; border-radius: 10px; padding: .75rem; font-size: 15px; font-weight: 700; cursor: pointer; }
+.btn-login:hover { background: #c41f1a; }
+
+/* ── Badges ─────────────────────────────── */
+.badge-log-visit   { background: #d1ecf1; color: #0c5460; font-size: 10px; padding: 2px 6px; border-radius: 3px; }
+.badge-log-create  { background: #d4edda; color: #155724; font-size: 10px; padding: 2px 6px; border-radius: 3px; }
+.badge-log-update  { background: #fff3cd; color: #856404; font-size: 10px; padding: 2px 6px; border-radius: 3px; }
+.badge-log-delete  { background: #f8d7da; color: #721c24; font-size: 10px; padding: 2px 6px; border-radius: 3px; }
+
+/* ── Footer ─────────────────────────────── */
+.main-footer { padding: .75rem 1.5rem; font-size: 11px; color: #aaa; border-top: 1px solid #f0f0f0; margin-left: 240px; }
+
+/* ── Role menu tree ─────────────────────── */
+.menu-tree { list-style: none; padding-left: 1.25rem; }
+.menu-tree li { padding: .2rem 0; }
+.menu-tree .form-check { display: flex; align-items: center; gap: .4rem; font-size: 12.5px; }
+
+/* ── Report chart ───────────────────────── */
+.chart-card { background: white; border-radius: 20px; border: 1px solid #FDCDCD; box-shadow: 0 4px 20px -1px rgba(253,205,205,.5); padding: 1rem; margin-bottom: 1rem; }
+
+/* ── Demo badge ─────────────────────────── */
+.demo-badge {
+    position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 9999;
+    background: var(--app-red); color: white;
+    padding: 5px 14px; border-radius: 20px; font-size: 11.5px; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(230,47,42,.4);
+}
+</style>
+</head>
+<body>
+
+<nav class="main-navbar">
+    <button class="navbar-toggle-btn"><i class="fa fa-bars"></i></button>
+    <span class="navbar-greeting">Selamat datang, <strong>Admin</strong></span>
+</nav>
+<aside class="main-sidebar">
+    <div class="sidebar-user">
+        <div class="s-avatar">A</div>
+        <div class="s-name">Administrator</div>
+        <div class="s-role">admin • IMS Inventori</div>
+    </div>
+    <ul class="sidebar-nav">
+        <li class="nav-header">Navigasi</li>
+        <li><a href="../home.html" class=""><i class="fa fa-home"></i> Dashboard</a></li>
+<li><a href="../sistem/admin/log-activity/index.html" class=""><i class="fa fa-history"></i> Log Aktivitas</a></li>
+<li><a href="../sistem/admin/user/index.html" class=""><i class="fa fa-users"></i> User</a></li>
+<li><a href="../sistem/admin/role/index.html" class=""><i class="fa fa-shield"></i> Autorisasi</a></li>
+<li><a href="../sistem/admin/company/index.html" class=""><i class="fa fa-building"></i> Perusahaan</a></li>
+<li><a href="../sistem/admin/region/index.html" class=""><i class="fa fa-map-marker"></i> Daerah</a></li>
+<li><a href="../sistem/admin/code/index.html" class=""><i class="fa fa-code"></i> Kode Sistem</a></li>
+<li><a href="../myprofile.html" class=""><i class="fa fa-user"></i> Profil Saya</a></li>
+
+        <li><a href="../login.html"><i class="fa fa-sign-out"></i> Logout</a></li>
+    </ul>
+</aside><div class="main-content"><div class="content-area">
+<h4 style="font-weight:700;font-size:18px;">Laporan Produksi</h4>
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="chart-card">
+            <h6 style="font-weight:700;font-size:13px;margin-bottom:.75rem;">Data Produksi Per Tahun</h6>
+            <div id="report-chart" style="height:320px;"></div>
+        </div>
+    </div>
+</div></div></div><div class="main-footer">IMS Inventori &copy; 2023 – 2025</div>
+<div class="demo-badge">🎓 Portfolio Demo</div>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script><script src="https://code.highcharts.com/highcharts.js"></script>
+<script>
+Highcharts.chart('report-chart',{
+    chart:{type:'spline',backgroundColor:'transparent'},
+    title:{text:'Data Produksi',align:'left',style:{fontSize:'13px'}},
+    subtitle:{text:'Data Produksi Per Tahun',align:'left'},
+    legend:{layout:'vertical',align:'left',verticalAlign:'top',x:120,y:70,floating:true,borderWidth:1},
+    xAxis:{categories:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']},
+    yAxis:{title:{text:'Quantity'}},
+    tooltip:{shared:true},
+    credits:{enabled:false},
+    series:[
+        {name:'Telur',data:[289,491,672,521,947,982,566,651,872,381,387,498]},
+        {name:'Garam',data:[412,977,730,437,947,412,977,730,437,947,437,947]}
+    ]
+});
+</script>
+</body></html>
